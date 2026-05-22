@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Ludo Lobby</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #121214;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .lobby-card {
+            background: #1e1e24;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+        button {
+            background: #00e676;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #000;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+        }
+        button:hover { background: #00c853; }
+        .url-box {
+            margin-top: 20px;
+            display: none;
+            background: #2a2a32;
+            padding: 10px;
+            border-radius: 4px;
+            word-break: break-all;
+            user-select: all;
+            border: 1px dashed #00e676;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="lobby-card">
+        <h2>Multiplayer Ludo</h2>
+        <p>Generate a secure, private room URL and send it to your opponent to begin the match.</p>
+        <button id="createRoomBtn">Generate Game URL</button>
+        <div id="urlContainer" class="url-box"></div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const createRoomBtn = document.getElementById('createRoomBtn');
+        const urlContainer = document.getElementById('urlContainer');
+
+        createRoomBtn.addEventListener('click', () => {
+            socket.emit('create-room');
+        });
+
+        socket.on('room-created', (roomId) => {
+            const gameUrl = `${window.location.origin}/${roomId}`;
+            urlContainer.innerText = gameUrl;
+            urlContainer.style.display = 'block';
+            createRoomBtn.innerText = 'Launch Game Session';
+            createRoomBtn.onclick = () => {
+                window.location.href = gameUrl;
+            };
+        });
+    </script>
+</body>
+</html>
